@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0b0820"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Mãos de Titã"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body>
 <script>
-window.__PWA=true;
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}})}
+window.__PWA=true;window.__BUILD='19/12 02:19';
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){try{var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had){window.__newVersion=true;if(window.__mt&&window.__mt.S.phase==='menu')location.reload()}had=true})}catch(e){}})}
 </script>
 <title>Mãos de Titã</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -27,6 +27,8 @@ body{margin:0;overflow:hidden;color:var(--ink);font:700 15px/1.35 var(--f-body);
   touch-action:none;user-select:none;-webkit-user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #cam{position:fixed;left:-9999px;top:0;width:320px;height:240px}
+#cam.show{z-index:-1;pointer-events:none;filter:brightness(.94) saturate(1.05)}
+body.ar{background:#000}
 button{font:inherit;color:inherit;cursor:pointer}
 #hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;
   padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -83,6 +85,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:rgba(255,255,255,.08);border-radius:12px}
 .seg button{border:0;background:transparent;padding:10px;border-radius:9px;font-weight:800;min-height:44px}
 .seg button.on{background:var(--gold);color:#2a1d00}
+.seg button.hot{background:#43318a;color:var(--ink)}
+.seg button.on.hot{background:var(--gold);color:#2a1d00}
+.opt{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center}
+.opt small,.campanel small{font:700 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.campanel{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(max(14px,env(safe-area-inset-top,0px)) + 62px);width:min(330px,calc(100vw - 32px));display:grid;gap:8px;padding:12px;pointer-events:auto;z-index:15}
+.campanel .seg button{min-height:38px;padding:6px}
+.campanel .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.campanel-in{display:grid;gap:8px}
+.campanel-in[hidden]{display:none}
+#hud>.campanel{pointer-events:auto}
 .big{border:0;border-radius:14px;padding:16px;min-height:56px;font:800 20px var(--f-display);background:var(--gold);color:#2a1d00;box-shadow:0 5px 0 #b8861a}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #b8861a}
 .big.alt{background:#4a3a9a;color:var(--ink);box-shadow:0 5px 0 #2d2160}
@@ -98,6 +110,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   .stat{min-height:34px;padding:2px 10px;gap:6px}.stat b{font-size:18px}.stat small{font-size:10px}
   .castle{min-width:104px;padding:3px 10px}.castle small{font-size:10px}.bar{height:8px}
   .hbtn{min-height:34px;padding:3px 10px;font-size:13px;border-radius:10px}
+  .opt{grid-template-columns:54px 1fr;gap:6px}.opt small{font-size:10.5px}.seg button{min-height:34px;padding:5px;font-size:13.5px}
+  .campanel-in{gap:5px}.campanel{top:88px;padding:8px;gap:5px}.campanel .seg button{min-height:32px;padding:4px;font-size:13px}.campanel small{font-size:10.5px}
   .pcard{width:66px;padding:4px 3px}.pcard svg{width:28px;height:28px;margin-bottom:0}.pcard b{font-size:11.5px}.pcard span{font-size:11px;gap:3px}.pcard .coin{width:10px;height:10px}
   .palette{gap:6px}.hint{display:none}
   .side{top:48px;padding:6px;gap:5px;left:max(10px,env(safe-area-inset-left,0px))}
@@ -132,13 +146,21 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="spacer"></div>
     <div class="btns">
       <button class="hbtn" data-act="pause">Pausar</button>
-      <button class="hbtn" data-act="calib" id="bcalib">Recalibrar</button>
-      <button class="hbtn" data-act="pip" id="bpip">Câmera</button>
+      <button class="hbtn" data-act="campanel" id="bcam">Câmera</button>
       <button class="hbtn on" data-act="blood" id="bblood">Sangue</button>
       <button class="hbtn" data-act="sound">Som</button>
       <button class="hbtn" data-act="fs" id="bfs" hidden>Tela cheia</button>
       <button class="hbtn" data-act="menu">Menu</button>
     </div>
+  </div>
+  <div id="campanel" class="campanel panel" hidden>
+    <small>Câmera</small>
+    <div class="seg"><button data-cam="user">Frontal</button><button data-cam="environment">Traseira</button></div>
+    <small>Visual</small>
+    <div class="seg"><button data-view="normal">Normal</button><button data-view="ar">Transparente</button></div>
+    <div id="camopts" class="campanel-in"><small>Mãos lidas</small>
+      <div class="seg"><button data-hands="1">1 mão (leve)</button><button data-hands="2">2 mãos</button></div>
+      <div class="row2"><button class="hbtn" data-act="pip">Prévia</button><button class="hbtn" data-act="calib">Recalibrar</button></div></div>
   </div>
   <div id="sbx" class="side panel" hidden>
     <h4>Sandbox</h4>
@@ -181,13 +203,17 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
     <div class="right">
       <div class="seg" id="modeseg"><button class="on" data-m="defesa">Defesa em ondas</button><button data-m="sandbox">Sandbox livre</button></div>
+      <div class="opt"><small>Câmera</small><div class="seg"><button data-cam="user">Frontal</button><button data-cam="environment">Traseira</button></div></div>
+      <div class="opt"><small>Visual</small><div class="seg"><button data-view="normal">Normal</button><button data-view="ar">Transparente</button></div></div>
       <button class="big" id="goCam">Jogar com a câmera</button>
       <button class="big alt" id="goMouse">Jogar com mouse ou toque</button>
       <button class="big alt" id="install" hidden>Instalar como app</button>
       <p class="note" id="iosnote" hidden>No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início". Ele abre em tela cheia e pede a câmera.</p>
       <div id="camerr"></div>
+      <p class="note">Transparente: a câmera aparece no fundo e o jogo fica sobre a sua mesa de verdade. Apoie o celular e use a câmera traseira.</p>
       <p class="note">Boa luz e a mão a uns 50 cm da câmera. A leitura das mãos roda no seu navegador; o vídeo não é gravado nem enviado.</p>
       <p class="note" id="best"></p>
+      <p class="note" id="ver"></p>
       <p class="note mousehelp">Mouse: botão esquerdo pega e arremessa, roda do mouse muda a altura. Teclas 1, 2, 3 trocam Pegar, Peteleco e Cortar.</p>
     </div>
   </div>
@@ -366,10 +392,11 @@ const Sfx=(()=>{let ctx,master,on=true;const last={};
 /* ===== renderer / cena ===== */
 const canvas=$('#gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,MOB?1.4:1.75));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,MOB?1.25:1.75));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.localClippingEnabled=true;renderer.outputEncoding=THREE.sRGBEncoding;renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene();
+const TABLE_OBJS=[];
 const camera=new THREE.PerspectiveCamera(42,1,.1,200);
 const camTarget=V(0,0,1.1);
 const shake={t:0,a:0};
@@ -402,12 +429,21 @@ sun.shadow.mapSize.set(MOB?1024:2048,MOB?1024:2048);Object.assign(sun.shadow.cam
   g.strokeStyle='rgba(0,0,0,.08)';g.lineWidth=1;for(let i=0;i<=HX*2;i++){g.beginPath();g.moveTo(i*px,0);g.lineTo(i*px,c.height);g.stroke()}for(let j=0;j<=HZ*2;j++){g.beginPath();g.moveTo(0,j*px);g.lineTo(c.width,j*px);g.stroke()}
   const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
   const side=mat(0x8b5a34),top=mat(0xffffff,{map:tex,flatShading:false});
-  const slab=new THREE.Mesh(new THREE.BoxGeometry(HX*2,.7,HZ*2),[side,side,top,side,side,side]);slab.position.y=-.35;slab.receiveShadow=true;scene.add(slab);
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(HX*2,.7,HZ*2),[side,side,top,side,side,side]);slab.position.y=-.35;slab.receiveShadow=true;scene.add(slab);TABLE_OBJS.push(slab);
   const rock=[[19.2,1,11.2,0x6d4a2e],[15,1.2,8.4,0x5d3f28],[10,1.3,5.6,0x4d3422],[5,1.5,3,0x3f2b1c]];let y=-.7;
-  for(const[w,h,d,col]of rock){const m=box(w,h,d,mat(col));y-=h/2;m.position.y=y;y-=h/2;scene.add(m)}
+  for(const[w,h,d,col]of rock){const m=box(w,h,d,mat(col));y-=h/2;m.position.y=y;y-=h/2;scene.add(m);TABLE_OBJS.push(m)}
   const st=new THREE.BufferGeometry(),p=[];for(let i=0;i<260;i++){const r=60+Math.random()*50,a=Math.random()*TAU,b=Math.random()*1.2+.1;p.push(Math.cos(a)*r*Math.cos(b),Math.sin(b)*r*.8+8,-Math.abs(Math.sin(a))*r)}
-  st.setAttribute('position',new THREE.Float32BufferAttribute(p,3));scene.add(new THREE.Points(st,new THREE.PointsMaterial({color:0xffffff,size:.5,sizeAttenuation:true,transparent:true,opacity:.7})));
+  st.setAttribute('position',new THREE.Float32BufferAttribute(p,3));{const stars=new THREE.Points(st,new THREE.PointsMaterial({color:0xffffff,size:.5,sizeAttenuation:true,transparent:true,opacity:.7}));scene.add(stars);TABLE_OBJS.push(stars)}
 })();
+
+/* ===== modo transparente: só marcações sobre a mesa de verdade ===== */
+const arGroup=(()=>{const g=new THREE.Group();g.visible=false;
+  const sh=new THREE.Mesh(new THREE.PlaneGeometry(HX*2+12,HZ*2+12),new THREE.ShadowMaterial({opacity:.34}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;sh.receiveShadow=true;g.add(sh);
+  const flat=(w,d,x,z,col,op)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.02,z);g.add(m)};
+  flat(HX*2,3.2,0,0,0xdcbb7c,.26);flat(1.2,HZ*2,-HX+.6,0,0xd65646,.30);flat(3.4,5.4,HX-1.7,0,0xc5bfb2,.28);
+  const e=new THREE.BufferGeometry();e.setFromPoints([V(-HX,.04,-HZ),V(HX,.04,-HZ),V(HX,.04,HZ),V(-HX,.04,HZ)]);
+  g.add(new THREE.LineLoop(e,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75})));
+  scene.add(g);return g})();
 
 /* ===== grade de construção ===== */
 const cells=new Map();const ck=(i,j)=>i+','+j;
@@ -778,21 +814,23 @@ class OneEuro{constructor(mc=1.4,beta=18,dc=1){this.mc=mc;this.b=beta;this.dc=dc
   al(c,dt){const tau=1/(TAU*c);return 1/(1+tau/dt)}
   f(v,t){if(this.x===null){this.x=v;this.t=t;this.dx=0;return v}const dt=Math.max(1e-3,t-this.t);this.t=t;const dx=(v-this.x)/dt;
     this.dx+=this.al(this.dc,dt)*(dx-this.dx);const c=this.mc+this.b*Math.abs(this.dx);this.x+=this.al(c,dt)*(v-this.x);return this.x}}
-const CAM={vw:640,vh:480,s0:null,acc:[],on:false,landmarker:null,lastVT:-1,stream:null,mode:false};
-function lmPx(x,y){const W=window.innerWidth,H=window.innerHeight,k=Math.max(H/(CAM.vh*.8),W/(CAM.vw*.85));return[W/2+(.5-x)*CAM.vw*k,H/2+(y-.5)*CAM.vh*k,k]}
+const CAM={vw:640,vh:480,s0:null,acc:[],on:false,landmarker:null,lastVT:-1,stream:null,mode:false,mirror:true,slowN:0,fx:.85,fy:.8,cost:0,nextAt:0,rate:0,rateN:0,rateT:0};
+function camK(){return Math.max(window.innerHeight/(CAM.vh*CAM.fy),window.innerWidth/(CAM.vw*CAM.fx))}
+function lmPx(x,y){const W=window.innerWidth,H=window.innerHeight,k=camK();return[W/2+(CAM.mirror?.5-x:x-.5)*CAM.vw*k,H/2+(y-.5)*CAM.vh*k,k]}
 const TIPS=[4,8,12,16,20];
 function newHand(i){return{id:i,active:false,mouse:false,lastSeen:0,lastT:0,vis:makeHandVis(i?0xffa8e0:0x7ff2ff),
   filt:Array.from({length:63},()=>new OneEuro()),f:Array.from({length:21},()=>({x:0,y:0,z:0})),
-  pts:Array.from({length:21},()=>V()),shown:Array.from({length:21},()=>V()),prev:Array.from({length:21},()=>V()),palm:V(),vel:V(),tipV:TIPS.map(()=>V()),tipPrev:TIPS.map(()=>V()),palmPrev:V(),
+  pts:Array.from({length:21},()=>V()),ptsPrev:Array.from({length:21},()=>V()),pv:Array.from({length:21},()=>V()),tDet:0,shown:Array.from({length:21},()=>V()),prev:Array.from({length:21},()=>V()),palm:V(),vel:V(),tipV:TIPS.map(()=>V()),tipPrev:TIPS.map(()=>V()),palmPrev:V(),
   L:2.6,hs:1,size:0,u:.5,pinch:false,pinchEdge:0,pinchPt:V(),hist:[],pose:'idle',cursor:{x:-99,y:-99},carry:null,snapUntil:0,readyT:-9,curl:1,firstFrame:true,hot:null,blade:true,hudLock:0}}
 const hands=[newHand(0),newHand(1)];
-const _ray=new THREE.Raycaster(),_nd=new THREE.Vector2(),_fw=new THREE.Vector3(),_d=new THREE.Vector3();
+const _e=new THREE.Vector3(),_ray=new THREE.Raycaster(),_nd=new THREE.Vector2(),_fw=new THREE.Vector3(),_d=new THREE.Vector3();
 function rayAt(px,py){_nd.set(px/window.innerWidth*2-1,-(py/window.innerHeight)*2+1);_ray.setFromCamera(_nd,camera);return _ray.ray}
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
 
 function ingest(h,raw,t){
   const gap=t-h.lastT;if(!h.active||gap>.4){h.filt.forEach(f=>f.x=null);h.firstFrame=true;h.hist.length=0}
   const dt=h.firstFrame?1/30:clamp(gap,.008,.2);h.lastT=t;h.lastSeen=nowS();h.active=true;h.mouse=false;
+  const tDet=nowS(),dDet=clamp(tDet-h.tDet,.016,.12);for(let i=0;i<21;i++)h.ptsPrev[i].copy(h.pts[i]);
   const f=h.f;for(let i=0;i<21;i++){f[i].x=h.filt[i*3].f(raw[i].x,t);f[i].y=h.filt[i*3+1].f(raw[i].y,t);f[i].z=h.filt[i*3+2].f(raw[i].z||0,t)}
   const dd=(a,b)=>Math.hypot((f[a].x-f[b].x)*CAM.vw,(f[a].y-f[b].y)*CAM.vh);
   const sz=Math.max(dd(0,9),dd(5,17)*1.1)/CAM.vh;h.size=h.firstFrame?sz:lerp(h.size,sz,.25);
@@ -807,6 +845,8 @@ function ingest(h,raw,t){
     const zo=clamp((f[i].z-f[0].z)*CAM.vw*k*p2w*.5,-.8,.8),y=Math.max(.04,height+zo),ti=(y-r.origin.y)/r.direction.y;
     h.pts[i].copy(r.origin).addScaledVector(r.direction,ti)}
   finishHand(h,dt,f,dd);
+  if(h.firstFrame)for(let i=0;i<21;i++)h.pv[i].set(0,0,0);else for(let i=0;i<21;i++){_e.copy(h.pts[i]).sub(h.ptsPrev[i]).multiplyScalar(1/dDet);h.pv[i].lerp(_e,.6)}
+  h.tDet=tDet;
   const cur=lmPx(f[8].x,f[8].y),c4=lmPx(f[4].x,f[4].y);h.cursor.x=cur[0];h.cursor.y=cur[1];h.pinchPx=[(cur[0]+c4[0])/2,(cur[1]+c4[1])/2];h.firstFrame=false}
 
 function finishHand(h,dt,f,dd){
@@ -850,7 +890,7 @@ function ptSlot(e){if(e.pointerType==='mouse'){if(!PT[0])PT[0]={id:-1,x:e.client
   const i=PT.findIndex(q=>q&&q.id===e.pointerId);return i}
 window.addEventListener('pointermove',e=>{if(!MOUSE.on)return;const s=ptSlot(e);if(s<0)return;PT[s].x=e.clientX;PT[s].y=e.clientY});
 window.addEventListener('pointerdown',e=>{Sfx.init();if(!MOUSE.on)return;
-  if(e.target.closest&&e.target.closest('[data-act]'))return;
+  if(e.target.closest&&e.target.closest('[data-act],[data-cam],[data-view],[data-hands],#campanel'))return;
   let s;if(e.pointerType==='mouse')s=ptSlot(e);else{s=PT[0]?(PT[1]?-1:1):0;if(s>=0)PT[s]={id:e.pointerId,x:e.clientX,y:e.clientY,down:false,type:e.pointerType,fresh:true}}
   if(s<0)return;const q=PT[s],h=hands[s];q.x=e.clientX;q.y=e.clientY;q.down=true;
   const pc=e.target.closest&&e.target.closest('[data-build]');
@@ -866,14 +906,14 @@ function setMode(m){MOUSE.mode=m;setModeBtn(m)}
 function setModeBtn(m){$$('[data-act^="mode-"]').forEach(b=>b.classList.toggle('on',b.dataset.act==='mode-'+m))}
 
 /* ===== interação ===== */
-function hudAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('[data-act],[data-build]'):null}
+function hudAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('[data-act],[data-build],[data-cam],[data-view],[data-hands]'):null}
 const gmetric=(P,c)=>Math.hypot(P.x-c.x,P.z-c.z)+.25*Math.abs(P.y-c.y);
 function startGhost(h,type){
   const d=BDEF[type];if(S.mode==='defesa'&&S.coins<d.cost){toast('Moedas insuficientes');Sfx.play('nope');return false}
   const m=buildBuilding(type);scene.add(m);h.carry={kind:'ghost',type,m,cost:d.cost};gridLines.visible=true;Sfx.play('pop');return true}
 function onPinchStart(h){
   const el=h.mouse?null:hudAt(h.cursor.x,h.cursor.y);
-  if(el){if(el.dataset.build)startGhost(h,el.dataset.build);else if(el.dataset.act)doAct(el.dataset.act);return}
+  if(el){if(el.dataset.build)startGhost(h,el.dataset.build);else if(el.dataset.act)doAct(el.dataset.act);else if(el.dataset.cam)uiSetFacing(el.dataset.cam);else if(el.dataset.view)uiSetView(el.dataset.view);else if(el.dataset.hands)setHands(+el.dataset.hands);return}
   if(S.phase!=='play'||S.paused)return;
   const P=h.pinchPt;let best=null,bs=1;const px=h.pinchPx||[h.cursor.x,h.cursor.y],R3=1.6+h.hs*.5;
   for(const e of S.enemies){if(!e.alive||e.state==='dying')continue;const c=e.center(),m=gmetric(P,c),sc=toScreen(c),sd=Math.hypot(sc.x-px[0],sc.y-px[1]);
@@ -945,7 +985,10 @@ function updateHands(dt){
     if(!h.mouse&&h.active&&t-h.lastSeen>.35){h.active=false;dropCarry(h);h.pinch=false;h.pinchEdge=0}
     h.vis.g.visible=h.active&&!(h.mouse&&false);
     if(!h.active){const c=$('#hc'+h.id);c.style.display='none';continue}
-    for(let i=0;i<21;i++){h.prev[i].copy(h.shown[i]);h.shown[i].lerp(h.pts[i],h.mouse?1:1-Math.exp(-dt*28))}
+    /* a leitura da câmera chega a ~15-30 vezes por segundo; entre uma e outra a mão virtual segue a velocidade, para não parecer travada */
+    {const age=Math.min(t-h.tDet,.12),ex=h.mouse?0:(1-Math.exp(-age*12))/12,kk=h.mouse?1:1-Math.exp(-dt*30);
+     for(let i=0;i<21;i++){h.prev[i].copy(h.shown[i]);_e.copy(h.pts[i]);if(ex)_e.addScaledVector(h.pv[i],ex);h.shown[i].lerp(_e,kk)}
+     if(!h.mouse){const s8=toScreen(h.shown[8]);h.cursor.x=s8.x;h.cursor.y=s8.y}}
     if(h.pinchEdge>0)onPinchStart(h);else if(h.pinchEdge<0)onPinchEnd(h);h.pinchEdge=0;
     if(S.phase==='play'&&!S.paused){if(h.carry)updateCarry(h,dt);else contacts(h,dt,t)}
     drawHand(h);
@@ -975,32 +1018,91 @@ async function assetUrls(){
     if(el.dataset.enc==='gzip')blob=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
     ASSET_URLS[name]=URL.createObjectURL(new Blob([blob],{type:el.dataset.mime||'application/octet-stream'}));el.textContent=''}
   ASSET_URLS.done=true;return ASSET_URLS}
-async function startCamera(){
+/* ===== câmera: frontal ou traseira, visual normal ou transparente ===== */
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const CAMSET={facing:lsGet('mt_facing')==='environment'?'environment':'user',view:lsGet('mt_view')==='ar'?'ar':'normal',hands:lsGet('mt_hands')==='1'?1:2};
+function layoutCamVideo(){const v=$('#cam'),k=camK(),w=CAM.vw*k,h=CAM.vh*k;
+  v.style.width=w+'px';v.style.height=h+'px';v.style.left=(window.innerWidth-w)/2+'px';v.style.top=(window.innerHeight-h)/2+'px';v.style.transform=CAM.mirror?'scaleX(-1)':'none'}
+function refreshCamUI(){
+  $$('[data-cam]').forEach(b=>b.classList.toggle('on',b.dataset.cam===CAMSET.facing));
+  $$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===CAMSET.view));
+  $$('[data-hands]').forEach(b=>b.classList.toggle('on',+b.dataset.hands===CAMSET.hands))}
+function applyView(){
+  const ar=CAMSET.view==='ar'&&!!CAM.stream;
+  document.body.classList.toggle('ar',ar);
+  TABLE_OBJS.forEach(o=>{o.visible=!ar});arGroup.visible=ar;
+  CAM.fx=ar?1:.85;CAM.fy=ar?1:.8;
+  const v=$('#cam');if(ar){v.classList.add('show');layoutCamVideo();$('#pip').hidden=true}else{v.classList.remove('show');v.removeAttribute('style')}
+  refreshCamUI()}
+function camErrMsg(e){const n=e&&e.name;
+  return n==='NoMediaDevices'?(e.message==='insecure'?'O celular só libera a câmera em páginas com https. Abra o jogo pelo endereço instalado (https), ou jogue com toque.':'Este navegador não oferece acesso à câmera. Tente o Chrome, ou jogue com toque.')
+  :n==='NotAllowedError'||n==='SecurityError'?'A câmera foi bloqueada. Libere a câmera nas permissões do site e recarregue a página. Dentro do Claude a câmera não funciona: abra o endereço direto no Chrome.'
+  :n==='NotFoundError'?'Nenhuma câmera encontrada. Você pode jogar com toque ou mouse.'
+  :n==='NotReadableError'?'A câmera está em uso por outro app. Feche os outros apps que usam a câmera e tente de novo.'
+  :'Não consegui iniciar a câmera ('+((e&&e.message)||n||'erro')+').'}
+async function openStream(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){const e=new Error(window.isSecureContext===false?'insecure':'nocam');e.name='NoMediaDevices';throw e}
-  const stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:MOB?480:640},height:{ideal:MOB?360:480},frameRate:{ideal:30},facingMode:'user'},audio:false});
-  const v=$('#cam');v.srcObject=stream;await v.play();CAM.stream=stream;CAM.vw=v.videoWidth||640;CAM.vh=v.videoHeight||480;
+  closeStream();
+  const want=CAMSET.facing,size={width:{ideal:MOB?480:640},height:{ideal:MOB?360:480},frameRate:{ideal:30}};
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:Object.assign({facingMode:{ideal:want}},size),audio:false})}
+  catch(e){if(e&&(e.name==='OverconstrainedError'||e.name==='NotFoundError'))stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});else throw e}
+  const v=$('#cam');v.srcObject=stream;await v.play();
+  CAM.stream=stream;CAM.vw=v.videoWidth||640;CAM.vh=v.videoHeight||480;
+  const tr=stream.getVideoTracks()[0],st=(tr&&tr.getSettings&&tr.getSettings())||{};
+  CAM.mirror=st.facingMode?st.facingMode!=='environment':!(want==='environment'&&MOB);
+  CAM.lastVT=-1;applyView()}
+function closeStream(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}const v=$('#cam');v.srcObject=null;applyView()}
+$('#cam').addEventListener('resize',()=>{const v=$('#cam');if(v.videoWidth){CAM.vw=v.videoWidth;CAM.vh=v.videoHeight;if(CAM.stream&&CAMSET.view==='ar')layoutCamVideo()}});
+async function startCamera(){
+  await openStream();
   if(!CAM.inst){
     if(typeof window.Hands!=='function')throw new Error('o leitor de mãos não está incluído nesta versão da página');
     const urls=await assetUrls();CAM.asked=[];
     const hd=new window.Hands({locateFile:(f,prefix)=>{CAM.asked.push(f);return urls[f]||((prefix||'')+f)}});
-    hd.setOptions({maxNumHands:2,modelComplexity:MOB?0:1,minDetectionConfidence:.55,minTrackingConfidence:.5,selfieMode:false});
+    hd.setOptions({maxNumHands:CAMSET.hands,modelComplexity:MOB?0:1,minDetectionConfidence:.55,minTrackingConfidence:.5,selfieMode:false});
     hd.onResults(onHandResults);await hd.initialize();CAM.inst=hd}
-  CAM.on=true;CAM.s0=null;CAM.acc=[];CAM.frames=0;CAM.busy=false}
-function stopCamera(){CAM.on=false;if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}}
+  CAM.on=true;CAM.s0=null;CAM.acc=[];CAM.frames=0;CAM.busy=false;CAM.nextAt=0}
+function stopCamera(){CAM.on=false;closeStream()}
+async function setFacing(f){
+  CAMSET.facing=f;lsSet('mt_facing',f);refreshCamUI();
+  if(!CAM.stream)return;
+  try{await openStream();
+    if(CAM.mode){CAM.s0=null;CAM.acc=[];for(const h of hands){dropCarry(h);h.active=false;h.pinch=false;h.pinchEdge=0;h.filt.forEach(x=>{x.x=null})}}
+    toast(f==='environment'?'Câmera traseira':'Câmera frontal')}
+  catch(e){toast('Não consegui trocar a câmera');try{await openStream()}catch(e2){}}}
+async function setView(v){
+  CAMSET.view=v;lsSet('mt_view',v);
+  if(v==='ar'&&!CAM.stream){try{await openStream()}catch(e){CAMSET.view='normal';applyView();toast(camErrMsg(e));return}}
+  applyView();toast(v==='ar'?'Modo transparente':'Visual normal')}
+function setHands(n,auto){
+  if(CAMSET.hands===n)return;CAMSET.hands=n;lsSet('mt_hands',String(n));refreshCamUI();CAM.slowN=0;
+  if(CAM.inst)try{CAM.inst.setOptions({maxNumHands:n})}catch(e){}
+  if(n<2){for(const h of hands)if(h.id===1){dropCarry(h);h.active=false;h.pinch=false;h.pinchEdge=0}}
+  toast(n===1?(auto?'Leitura de 1 mão ativada para o jogo ficar mais fluido. Para rasgar com 2 mãos, escolha "2 mãos" em Câmera.':'Lendo 1 mão'):'Lendo 2 mãos')}
+/* no menu só guarda a escolha; durante o jogo aplica na hora */
+function uiSetFacing(f){if(S.phase==='play'||S.phase==='calib')setFacing(f);else{CAMSET.facing=f;lsSet('mt_facing',f);refreshCamUI()}}
+function uiSetView(v){if(S.phase==='play'||S.phase==='calib')setView(v);else{CAMSET.view=v;lsSet('mt_view',v);refreshCamUI()}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cam],[data-view],[data-hands]');if(!b)return;Sfx.init();if(b.dataset.cam)uiSetFacing(b.dataset.cam);else if(b.dataset.view)uiSetView(b.dataset.view);else setHands(+b.dataset.hands)});
+/* leitura das mãos: no máximo ~55% do tempo do processador, o resto fica para desenhar o jogo */
 function pollCamera(){
-  if(!CAM.on||!CAM.inst||CAM.busy)return;const v=$('#cam');if(v.readyState<2||v.currentTime===CAM.lastVT)return;CAM.lastVT=v.currentTime;CAM.busy=true;
-  CAM.inst.send({image:v}).catch(e=>{CAM.err=String(e)}).then(()=>{CAM.busy=false})}
+  if(!CAM.on||!CAM.inst||CAM.busy)return;const v=$('#cam');if(v.readyState<2||v.currentTime===CAM.lastVT)return;
+  const t0=performance.now();if(t0<CAM.nextAt)return;CAM.lastVT=v.currentTime;CAM.busy=true;
+  CAM.inst.send({image:v}).catch(e=>{CAM.err=String(e)}).then(()=>{const t1=performance.now(),c=t1-t0;CAM.cost=CAM.cost?CAM.cost*.8+c*.2:c;CAM.busy=false;
+    CAM.nextAt=t0+Math.max(1000/30,CAM.cost*1.6);
+    if(CAMSET.hands===2&&CAM.mode&&S.phase==='play'){if(CAM.cost>45){if(++CAM.slowN>24)setHands(1,true)}else CAM.slowN=Math.max(0,CAM.slowN-1)}
+    CAM.rateN++;if(t1-CAM.rateT>1000){CAM.rate=CAM.rateN*1000/(t1-CAM.rateT);CAM.rateN=0;CAM.rateT=t1}})}
 function onHandResults(res){
   CAM.frames=(CAM.frames||0)+1;const t=nowS(),list=res.multiHandLandmarks||[],used=[false,false];
   list.forEach(lm=>{const wx=lm[0].x,wy=lm[0].y;let slot=-1,bd=.3;
     hands.forEach((h,i)=>{if(used[i]||!h.active||h.mouse)return;const d=Math.hypot(h.f[0].x-wx,h.f[0].y-wy);if(d<bd){bd=d;slot=i}});
     if(slot<0)slot=!used[0]&&!hands[0].active?0:!used[1]?1:0;if(used[slot])return;used[slot]=true;ingest(hands[slot],lm,t)})}
 function drawPip(c=$('#pipc'),stat=$('#pipstat')){const g=c.getContext('2d'),v=$('#cam');if(v.readyState<2)return;
-  g.save();g.scale(-1,1);g.drawImage(v,-c.width,0,c.width,c.height);g.restore();g.fillStyle='rgba(10,8,28,.25)';g.fillRect(0,0,c.width,c.height);
+  g.save();if(CAM.mirror){g.scale(-1,1);g.drawImage(v,-c.width,0,c.width,c.height)}else g.drawImage(v,0,0,c.width,c.height);g.restore();g.fillStyle='rgba(10,8,28,.25)';g.fillRect(0,0,c.width,c.height);
   let n=0;for(const h of hands){if(!h.active||h.mouse)continue;n++;g.strokeStyle=h.id?'#ffa8e0':'#7ff2ff';g.fillStyle=h.pinch?'#ffc83d':g.strokeStyle;g.lineWidth=2;
-    for(const[a,b]of BONES){g.beginPath();g.moveTo((1-h.f[a].x)*c.width,h.f[a].y*c.height);g.lineTo((1-h.f[b].x)*c.width,h.f[b].y*c.height);g.stroke()}
-    for(const f of h.f){g.beginPath();g.arc((1-f.x)*c.width,f.y*c.height,2.5,0,TAU);g.fill()}}
-  if(stat)stat.textContent=n?n+(n>1?' mãos':' mão'):'procurando mão...'}
+    for(const[a,b]of BONES){g.beginPath();g.moveTo((CAM.mirror?1-h.f[a].x:h.f[a].x)*c.width,h.f[a].y*c.height);g.lineTo((CAM.mirror?1-h.f[b].x:h.f[b].x)*c.width,h.f[b].y*c.height);g.stroke()}
+    for(const f of h.f){g.beginPath();g.arc((CAM.mirror?1-f.x:f.x)*c.width,f.y*c.height,2.5,0,TAU);g.fill()}}
+  if(stat)stat.textContent=(n?n+(n>1?' mãos':' mão'):'procurando mão...')+(CAM.rate?' · '+CAM.rate.toFixed(0)+' leituras/s':'')}
 
 /* ===== HUD e fluxo ===== */
 let startMode='defesa';
@@ -1015,6 +1117,7 @@ function doAct(a){
   else if(a==='pip'){const p=$('#pip');p.hidden=!p.hidden}
   else if(a==='blood'){BLOOD.on=!BLOOD.on;try{localStorage.setItem('mt_blood',BLOOD.on?'1':'0')}catch(e){}$('#bblood').classList.toggle('on',BLOOD.on);toast(BLOOD.on?'Sangue ligado':'Sangue desligado');if(!BLOOD.on)clearBlood()}
   else if(a==='fs'){toggleFs()}
+  else if(a==='campanel'){const p=$('#campanel');p.hidden=!p.hidden;$('#bcam').classList.toggle('on',!p.hidden)}
   else if(a==='sound'){const on=Sfx.toggle();toast(on?'Som ligado':'Som desligado')}
   else if(a==='menu'){endToMenu()}
   else if(a==='again'){begin()}
@@ -1033,7 +1136,7 @@ function updateHud(){
 function begin(){
   Sfx.init();dropAll();resetGame(startMode);S.phase='play';$('#calib').hidden=true;
   $('#start').hidden=true;$('#over').hidden=true;$('#hud').hidden=false;$('#sbx').hidden=startMode!=='sandbox';$('#modes').hidden=!MOUSE.on;
-  $('#bcalib').hidden=!CAM.mode;$('#bpip').hidden=!CAM.mode;$('#pip').hidden=!CAM.mode;$('[data-act=pause]').textContent='Pausar';
+  $('#campanel').hidden=true;$('#bcam').classList.remove('on');$('#camopts').hidden=!CAM.mode;$('#pip').hidden=!CAM.mode||CAMSET.view==='ar';$('[data-act=pause]').textContent='Pausar';
   $('#bfs').hidden=!(MOB&&canFs());
   $('#hint').textContent=MOB&&!CAM.mode?'Arraste uma carta para o campo. Use dois dedos para segurar e rasgar. Os botões à direita trocam Pegar, Peteleco e Cortar.':CAM.mode?'Pince uma carta da prateleira e solte no campo. Dê petelecos, pegue e jogue, ou corte com a mão aberta.':'Arraste uma carta para o campo. Teclas 1, 2 e 3 trocam Pegar, Peteleco e Cortar.';
   setTimeout(()=>{$('#hint').textContent=''},9000);
@@ -1047,7 +1150,7 @@ function updateCalib(dt){calibT+=dt;drawPip($('#calibc'),null);$('#calibbar').st
   if(CAM.s0!==null){$('#calib').hidden=true;begin();return}
   if(calibT>14)$('#calibtxt').textContent='Não estou vendo sua mão. Confira a luz, afaste um pouco a mão e mantenha os dedos visíveis. Você também pode começar sem calibrar.'}
 function dropAll(){for(const h of hands)dropCarry(h);gridLines.visible=false;cellMark.visible=false;rangeRing.visible=false}
-function endToMenu(){showBest();dropAll();S.phase='menu';clearWorld();$('#hud').hidden=true;$('#over').hidden=true;$('#start').hidden=false;MOUSE.on=false;
+function endToMenu(){if(window.__newVersion){location.reload();return}showBest();dropAll();S.phase='menu';clearWorld();$('#hud').hidden=true;$('#over').hidden=true;$('#start').hidden=false;MOUSE.on=false;
   hands.forEach(h=>{h.active=false;h.vis.g.visible=false;$('#hc'+h.id).style.display='none'});stopCamera();CAM.mode=false;$('#camerr').textContent=''}
 function bestWave(){try{return+localStorage.getItem('mt_best')||0}catch(e){return 0}}
 function showBest(){const b=bestWave();$('#best').textContent=b?'Seu recorde: '+b+(b===1?' onda vencida.':' ondas vencidas.'):''}
@@ -1055,12 +1158,14 @@ function gameOver(){if(S.phase!=='play')return;S.phase='over';dropAll();Sfx.play
   const w=Math.max(0,S.waveActive?S.wave-1:S.wave);$('#overtxt').textContent='Você venceu '+w+(w===1?' onda':' ondas')+'. Derrotados: '+S.kills+'. Partidos ao meio: '+S.cuts+'. Jogados para fora: '+S.tossed+'. Pontos: '+S.score+'.';
   $('#hud').hidden=true;$('#over').hidden=false}
 $('#again').addEventListener('click',()=>begin());$('#tomenu').addEventListener('click',endToMenu);
-$('#goMouse').addEventListener('click',()=>{stopCamera();CAM.mode=false;MOUSE.on=true;begin()});
+$('#goMouse').addEventListener('click',async()=>{stopCamera();CAM.mode=false;MOUSE.on=true;
+  let fail='';if(CAMSET.view==='ar'){try{await openStream()}catch(e){fail=camErrMsg(e);closeStream()}}
+  begin();if(fail)setTimeout(()=>toast(fail),600)});
 $('#goCam').addEventListener('click',async()=>{
   const b=$('#goCam'),err=$('#camerr');err.textContent='';b.disabled=true;b.textContent='Abrindo câmera e carregando as mãos...';Sfx.init();
   try{await startCamera();CAM.mode=true;MOUSE.on=false;if(CAM.s0!==null){CAM.s0=null;CAM.acc=[]}beginCalib()}
   catch(e){stopCamera();CAM.mode=false;
-    const n=e&&e.name,msg=n==='NoMediaDevices'?(e.message==='insecure'?'O celular só libera a câmera em páginas com https. Abra o jogo por um endereço https (hospedado), como explico nas instruções, ou jogue com toque.':'Este navegador não oferece acesso à câmera. Tente o Chrome, ou jogue com toque.'):n==='NotAllowedError'||n==='SecurityError'?'A câmera foi bloqueada ou não está liberada neste ambiente. Libere a câmera nas permissões do site e recarregue a página. Se estiver vendo o jogo dentro do Claude, a câmera não funciona ali: abra o arquivo ou o endereço https direto no Chrome.':n==='NotFoundError'?'Nenhuma câmera encontrada. Você pode jogar com o mouse.':'Não consegui iniciar a leitura das mãos ('+((e&&e.message)||n||'erro')+'). Verifique a internet e tente de novo, ou jogue com o mouse.';
+    const msg=camErrMsg(e);
     err.textContent=msg}
   b.disabled=false;b.textContent='Jogar com a câmera'});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.phase==='play'&&!S.paused)doAct('pause')});
@@ -1096,7 +1201,8 @@ if(window.__PWA){
   const standalone=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
   if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone)$('#iosnote').hidden=false;
   if(standalone){document.body.classList.add('installed')}}
-$('#bblood').classList.toggle('on',BLOOD.on);showBest();
+$('#bblood').classList.toggle('on',BLOOD.on);showBest();refreshCamUI();
+if(window.__BUILD)$('#ver').textContent='Versão '+window.__BUILD;
 if(MOB){$('#goMouse').textContent='Jogar com toque';$$('.note.mousehelp').forEach(n=>n.textContent='Toque: arraste para pegar e arremessar. Com dois dedos você usa as duas mãos e pode rasgar um inimigo. Os botões Pegar, Peteleco e Cortar ficam à direita.')}
 window.addEventListener('resize',fitCamera);fitCamera();requestAnimationFrame(frame);
 window.__mt={S,hands,ingest,CAM,castle,spawnEnemy,sliceEnemy,placeBuilding,begin,MOUSE,startGhost,doAct,camera,scene,Sfx,setMode,lmPx,toScreen,hudAt,renderer,sun};
